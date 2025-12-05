@@ -8,10 +8,10 @@ pub fn solve(part: Part, lines: Vec<String>) -> String {
             if let Some((first, second)) = e.split_once('-') {
                 return (first, second);
             } else {
-                ("","")
+                ("", "")
             }
         })
-    .collect();
+        .collect();
     match part {
         Part::A => {
             let result: usize = ranges
@@ -19,22 +19,26 @@ pub fn solve(part: Part, lines: Vec<String>) -> String {
                 .map(|(first, second)| {
                     let begin = first.parse::<usize>().unwrap();
                     let end = second.parse::<usize>().unwrap();
-                    (begin..=end).map(|id| if is_invalid_a(id) { id } else { 0 }).sum::<usize>()
+                    (begin..=end)
+                        .map(|id| if is_invalid_a(id) { id } else { 0 })
+                        .sum::<usize>()
                 })
                 .sum();
             result.to_string()
-        },
-        Part::B =>  {
+        }
+        Part::B => {
             let result: usize = ranges
                 .iter()
                 .map(|(first, second)| {
                     let begin = first.parse::<usize>().unwrap();
                     let end = second.parse::<usize>().unwrap();
-                    (begin..=end).map(|id| if is_invalid_b(id) { id } else { 0 }).sum::<usize>()
+                    (begin..=end)
+                        .map(|id| if is_invalid_b(id) { id } else { 0 })
+                        .sum::<usize>()
                 })
                 .sum();
             result.to_string()
-        },
+        }
     }
 }
 
@@ -51,8 +55,10 @@ fn is_invalid_a(id: usize) -> bool {
 fn is_invalid_b(id: usize) -> bool {
     let id_string = id.to_string();
     let len = id_string.len();
-    for pattern_len in 1..=len/2 {
-        if len % pattern_len != 0 { continue }
+    for pattern_len in 1..=len / 2 {
+        if len % pattern_len != 0 {
+            continue;
+        }
 
         let pattern = &id_string[0..pattern_len];
         let repetitions = len / pattern_len;
@@ -114,5 +120,4 @@ mod tests {
         assert_eq!(is_invalid_b(18), false);
         assert_eq!(is_invalid_b(101), false);
     }
-
 }
