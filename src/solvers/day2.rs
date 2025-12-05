@@ -3,10 +3,9 @@ use crate::Part;
 pub fn solve(part: Part, lines: Vec<String>) -> String {
     let ranges: Vec<(&str, &str)> = lines[0]
         .split(",")
-        .into_iter()
         .map(|e| {
             if let Some((first, second)) = e.split_once('-') {
-                return (first, second);
+                (first, second)
             } else {
                 ("", "")
             }
@@ -44,7 +43,7 @@ pub fn solve(part: Part, lines: Vec<String>) -> String {
 
 fn is_invalid_a(id: usize) -> bool {
     let id_string = id.to_string();
-    if id_string.len() % 2 != 0 {
+    if !id_string.len().is_multiple_of(2) {
         false
     } else {
         let (left, right) = id_string.split_at(id_string.len() / 2);
@@ -56,7 +55,7 @@ fn is_invalid_b(id: usize) -> bool {
     let id_string = id.to_string();
     let len = id_string.len();
     for pattern_len in 1..=len / 2 {
-        if len % pattern_len != 0 {
+        if !len.is_multiple_of(pattern_len) {
             continue;
         }
 
