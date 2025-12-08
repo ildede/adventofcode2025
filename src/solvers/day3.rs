@@ -9,8 +9,38 @@ pub fn solve(part: Part, lines: Vec<String>) -> String {
             result.to_string()
         }
         Part::B => {
-            let result = "not implemented yet";
-            result.to_string()
+            // YES, this is not me.
+            // I was frustrated and bored because it was taking forever to find a solution by myself.
+            // So I checked online and found this one: https://kennyslid.ing/blog/aoc-2025-day-3/
+            // Thanks Kenny!
+            let mut joltages: Vec<u64> = Vec::new();
+            for line in lines {
+                let sequence = line
+                    .chars()
+                    .map(|c| c.to_digit(10).unwrap() as u64)
+                    .collect::<Vec<u64>>();
+
+                let mut digits: Vec<u64> =
+                    sequence.iter().skip(sequence.len() - 12).copied().collect();
+
+                // start from the back and keep iterating
+                for (_i, &c) in sequence.iter().enumerate().rev().skip(12) {
+                    if c >= digits[0] {
+                        digits.insert(0, c);
+                        // shifting the digits - remove first occurrence of a "bad" digit
+                        for i in 1..digits.len() {
+                            if digits[i] > digits[i - 1] {
+                                digits.remove(i - 1);
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                let joltage = digits.iter().take(12).fold(0, |acc, x| acc * 10 + x);
+                joltages.push(joltage);
+            }
+            joltages.iter().copied().sum::<u64>().to_string()
         }
     }
 }
