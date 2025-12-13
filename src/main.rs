@@ -44,6 +44,13 @@ fn main() {
                 solvers::day3::solve(part, read_lines("input/day3"))
             )
         }
+        4 => {
+            format!(
+                "{}: {}",
+                "SOLUTION".green(),
+                solvers::day4::solve(part, read_lines("input/day4"))
+            )
+        }
         _ => format!(
             "{}: Solver for day {} not implemented",
             "ERROR".red(),
