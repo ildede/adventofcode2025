@@ -3,22 +3,43 @@ use crate::Part;
 pub fn solve(part: Part, lines: Vec<String>) -> String {
     match part {
         Part::A => {
-            let mut sum: u32 = 0;
-            for (line_number, line) in lines.iter().enumerate() {
-                for (column_number, ch) in line.chars().enumerate() {
-                    if ch == '@' {
-                        let count =
-                            count_adiacent_paper_roll(line_number, column_number, lines.clone());
-                        if count < 4 {
-                            sum += 1;
-                        }
-                    }
+            let (_, removed) = remove_papers_rolls(&lines);
+            removed.to_string()
+        }
+        Part::B => {
+            let mut modified_input = lines.clone();
+            let mut finished = false;
+            let mut sum = 0;
+            while !finished {
+                let result = remove_papers_rolls(&modified_input);
+                if result.1 == 0 {
+                    finished = true;
+                } else {
+                    modified_input = result.0;
+                    sum += result.1;
                 }
             }
             sum.to_string()
         }
-        Part::B => "not implemented yet".to_string(),
     }
+}
+
+fn remove_papers_rolls(lines: &[String]) -> (Vec<String>, u32) {
+    let mut modified_input = lines.to_owned();
+    let mut sum: u32 = 0;
+    for (line_number, line) in lines.iter().enumerate() {
+        for (column_number, ch) in line.chars().enumerate() {
+            if ch == '@' {
+                let count = count_adiacent_paper_roll(line_number, column_number, lines.to_owned());
+                if count < 4 {
+                    modified_input[line_number]
+                        .replace_range(column_number..column_number + 1, ".");
+                    sum += 1;
+                }
+            }
+        }
+    }
+    (modified_input, sum)
 }
 
 fn count_adiacent_paper_roll(line: usize, column: usize, lines: Vec<String>) -> u32 {
@@ -113,7 +134,7 @@ fn count_adiacent_paper_roll(line: usize, column: usize, lines: Vec<String>) -> 
 #[cfg(test)]
 mod tests {
     use crate::Part;
-    use crate::solvers::day4::{count_adiacent_paper_roll, solve};
+    use crate::solvers::day4::{count_adiacent_paper_roll, remove_papers_rolls, solve};
 
     #[test]
     fn test_count_adiacent_paper_roll() {
@@ -124,6 +145,13 @@ mod tests {
 
         let input = vec!["@@.".to_string(), "@@.".to_string(), "...".to_string()];
         assert_eq!(count_adiacent_paper_roll(0, 0, input), 3);
+    }
+
+    #[test]
+    fn test_remove_papers_rolls() {
+        let input = vec!["...".to_string(), ".@.".to_string(), "...".to_string()];
+        let expected_output = vec!["...".to_string(), "...".to_string(), "...".to_string()];
+        assert_eq!(remove_papers_rolls(&input), (expected_output, 1));
     }
 
     #[test]
@@ -159,6 +187,6 @@ mod tests {
             "@.@.@@@.@.".to_string(),
         ];
         let result = solve(Part::B, example_input);
-        assert_eq!(result, "not implemented yet");
+        assert_eq!(result, "43");
     }
 }
